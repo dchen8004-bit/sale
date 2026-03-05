@@ -1,0 +1,300 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta name="x-poe-datastore-behavior" content="local_only"><meta http-equiv="Content-Security-Policy" content="default-src 'self' 'unsafe-inline' 'unsafe-eval' data: blob: https://cdnjs.cloudflare.com https://cdn.jsdelivr.net https://code.jquery.com https://unpkg.com https://d3js.org https://threejs.org https://cdn.plot.ly https://stackpath.bootstrapcdn.com https://maps.googleapis.com https://cdn.tailwindcss.com https://ajax.googleapis.com https://kit.fontawesome.com https://cdn.datatables.net https://maxcdn.bootstrapcdn.com https://code.highcharts.com https://tako-static-assets-production.s3.amazonaws.com https://www.youtube.com https://fonts.googleapis.com https://fonts.gstatic.com https://pfst.cf2.poecdn.net https://puc.poecdn.net https://i.imgur.com https://wikimedia.org https://*.icons8.com https://*.giphy.com https://picsum.photos https://images.unsplash.com; frame-src 'self' https://www.youtube.com https://trytako.com; child-src 'self'; manifest-src 'self'; worker-src 'self'; upgrade-insecure-requests; block-all-mixed-content;">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>每日客户接待登记表</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+    <style>
+        body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; background-color: #f3f4f6; }
+        .section-title { font-size: 0.875rem; font-weight: 600; color: #4b5563; text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 0.75rem; border-left: 4px solid #2563eb; padding-left: 0.5rem; }
+        input, select, textarea { transition: all 0.2s; }
+        input:focus, select:focus, textarea:focus { ring: 2px; ring-color: #bfdbfe; border-color: #3b82f6; outline: none; }
+    </style>
+</head>
+<body class="p-4 md:p-8">
+
+<div class="max-w-3xl mx-auto bg-white rounded-xl shadow-lg overflow-hidden">
+    <!-- 头部 -->
+    <div class="bg-gray-900 p-6 text-white">
+        <h1 class="text-2xl font-bold">每日客户接待登记</h1>
+        <p class="text-gray-400 text-sm mt-1">基于标准Excel模板生成的数字化录入工具</p>
+    </div>
+
+    <form id="salesForm" class="p-6 space-y-8">
+        
+        <!-- 1. 基础信息 -->
+        <div>
+            <div class="section-title">基础信息</div>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">参观日期</label>
+                    <input type="date" id="visitDate" required="" class="w-full border-gray-300 border rounded-md px-3 py-2">
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">客户名称</label>
+                    <input type="text" name="clientName" placeholder="姓名/称呼" required="" class="w-full border-gray-300 border rounded-md px-3 py-2">
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">职业背景</label>
+                    <input type="text" name="occupation" placeholder="如：金融、医生、自由职业" class="w-full border-gray-300 border rounded-md px-3 py-2">
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">地址 (省/市)</label>
+                    <input type="text" name="location" placeholder="如：上海徐汇" class="w-full border-gray-300 border rounded-md px-3 py-2">
+                </div>
+            </div>
+        </div>
+
+        <!-- 2. 客户属性与渠道 -->
+        <div>
+            <div class="section-title">客户属性 &amp; 渠道</div>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">新/老客户</label>
+                    <select name="isNew" class="w-full border-gray-300 border rounded-md px-3 py-2">
+                        <option value="新">新客户</option>
+                        <option value="老">老客户</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">获客渠道</label>
+                    <select name="channel" class="w-full border-gray-300 border rounded-md px-3 py-2">
+                        <option value="">请选择...</option>
+                        <option value="线上：小红书/公众号等">线上：小红书/公众号等</option>
+                        <option value="老客户/朋友/设计师推荐">老客户/朋友/设计师推荐</option>
+                        <option value="特定展览">特定展览</option>
+                        <option value="其他">其他</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">推荐人 (如有)</label>
+                    <input type="text" name="referrer" placeholder="填写推荐人姓名" class="w-full border-gray-300 border rounded-md px-3 py-2">
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">客户类型</label>
+                    <select name="clientType" class="w-full border-gray-300 border rounded-md px-3 py-2">
+                        <option value="自用">自用</option>
+                        <option value="设计师/买手 (独立/事务所)">设计师/买手 (独立/事务所)</option>
+                        <option value="商业采购">商业采购</option>
+                        <option value="同行调研">同行调研</option>
+                        <option value="其他">其他</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">年龄段预估</label>
+                    <select name="ageGroup" class="w-full border-gray-300 border rounded-md px-3 py-2">
+                        <option value="20-30">20-30岁</option>
+                        <option value="30-45">30-45岁</option>
+                        <option value="45+">45岁以上</option>
+                    </select>
+                </div>
+            </div>
+        </div>
+
+        <!-- 3. 意向与预算 -->
+        <div>
+            <div class="section-title">意向与预算评估</div>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">意向产品类型</label>
+                    <select name="productInterest" class="w-full border-gray-300 border rounded-md px-3 py-2">
+                        <option value="">请选择主要意向...</option>
+                        <option value="椅">椅</option>
+                        <option value="桌">桌</option>
+                        <option value="凳">凳</option>
+                        <option value="柜">柜</option>
+                        <option value="灯">灯</option>
+                        <option value="几">几</option>
+                        <option value="沙发">沙发</option>
+                        <option value="沙发床">沙发床</option>
+                        <option value="镜">镜</option>
+                        <option value="架">架</option>
+                        <option value="屏">屏</option>
+                        <option value="摆件">摆件</option>
+                        <option value="展品">展品</option>
+                        <option value="其他">其他</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">预算等级预估</label>
+                    <select name="budgetLevel" class="w-full border-gray-300 border rounded-md px-3 py-2">
+                        <option value="">请评估...</option>
+                        <option value="对价格敏感 (寻找平替/折扣)">对价格敏感 (寻找平替/折扣)</option>
+                        <option value="注重性价比">注重性价比</option>
+                        <option value="价格不敏感 (注重喜好)">价格不敏感 (注重喜好)</option>
+                    </select>
+                </div>
+            </div>
+        </div>
+
+        <!-- 4. 成交与反馈 -->
+        <div>
+            <div class="section-title">成交与反馈</div>
+            <div class="space-y-4">
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">当次成交情况</label>
+                        <select name="dealStatus" class="w-full border-gray-300 border rounded-md px-3 py-2 bg-blue-50">
+                            <option value="未成交">未成交</option>
+                            <option value="成交引流款 (金额 < 5000)">成交引流款 (金额 &lt; 5000)</option>
+                            <option value="成交主流款">成交主流款</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">未成交主要原因</label>
+                        <select name="noDealReason" class="w-full border-gray-300 border rounded-md px-3 py-2">
+                            <option value="">(如已成交可不填)</option>
+                            <option value="价格劝退">价格劝退</option>
+                            <option value="尺寸不合">尺寸不合</option>
+                            <option value="货期太长">货期太长</option>
+                            <option value="风格不搭">风格不搭</option>
+                            <option value="决策犹豫">决策犹豫</option>
+                            <option value="暂无需求/无效客户">暂无需求/无效客户</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">客户意向度 (后续跟进参考)</label>
+                    <div class="flex space-x-4 mt-1">
+                        <label class="inline-flex items-center cursor-pointer">
+                            <input type="radio" name="intentLevel" value="高意向" class="form-radio text-red-600 h-4 w-4">
+                            <span class="ml-2 text-gray-700">高意向</span>
+                        </label>
+                        <label class="inline-flex items-center cursor-pointer">
+                            <input type="radio" name="intentLevel" value="有兴趣，保持互动" class="form-radio text-yellow-500 h-4 w-4">
+                            <span class="ml-2 text-gray-700">有兴趣，保持互动</span>
+                        </label>
+                        <label class="inline-flex items-center cursor-pointer">
+                            <input type="radio" name="intentLevel" value="暂无需求/无效客户" class="form-radio text-gray-400 h-4 w-4">
+                            <span class="ml-2 text-gray-700">暂无需求</span>
+                        </label>
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">其他信息 (备注)</label>
+                    <textarea name="notes" rows="2" class="w-full border-gray-300 border rounded-md px-3 py-2" placeholder="填写客户的具体需求细节..."></textarea>
+                </div>
+            </div>
+        </div>
+
+        <!-- 按钮区 -->
+        <div class="pt-4 border-t border-gray-100 flex flex-col md:flex-row gap-3">
+            <button type="button" onclick="addToQueue()" class="flex-1 bg-gray-800 text-white font-bold py-3 px-4 rounded-md hover:bg-gray-700 transition shadow-md">
+                + 录入本条记录
+            </button>
+            <button type="button" onclick="exportToExcel()" class="flex-1 bg-green-600 text-white font-bold py-3 px-4 rounded-md hover:bg-green-700 transition shadow-md flex justify-center items-center">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path>
+                </svg>
+                导出今日 Excel
+            </button>
+        </div>
+        
+        <!-- 临时列表展示 -->
+        <div id="tempListArea" class="hidden mt-6">
+            <h3 class="font-bold text-gray-700 mb-2">今日待导出记录 (<span id="recordCount">0</span>)</h3>
+            <div class="overflow-x-auto">
+                <table class="min-w-full text-xs text-left text-gray-500">
+                    <thead class="text-xs text-gray-700 uppercase bg-gray-100">
+                        <tr>
+                            <th class="px-2 py-2">客户</th>
+                            <th class="px-2 py-2">渠道</th>
+                            <th class="px-2 py-2">意向</th>
+                            <th class="px-2 py-2">成交</th>
+                        </tr>
+                    </thead>
+                    <tbody id="previewTableBody" class="bg-white border-b">
+                        <!-- JS 填充 -->
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+    </form>
+</div>
+
+<script>
+    // 初始化日期为今天
+    document.getElementById('visitDate').valueAsDate = new Date();
+
+    let dailyRecords = [];
+
+    function addToQueue() {
+        const form = document.getElementById('salesForm');
+        const formData = new FormData(form);
+        
+        // 简单校验
+        if(!formData.get('clientName')) {
+            alert('请填写客户名称');
+            return;
+        }
+
+        const record = {
+            "参观日期": formData.get('visitDate'),
+            "客户名称": formData.get('clientName'),
+            "职业背景": formData.get('occupation') || '',
+            "新/老客户": formData.get('isNew'),
+            "渠道": formData.get('channel'),
+            "推荐人": formData.get('referrer') || '',
+            "地址: 省/市": formData.get('location') || '',
+            "客户类型": formData.get('clientType'),
+            "年龄段预估": formData.get('ageGroup'),
+            "意向产品类型": formData.get('productInterest'),
+            "预算等级预估": formData.get('budgetLevel'),
+            "当次成交情况": formData.get('dealStatus'),
+            "未成交主要原因": formData.get('noDealReason'),
+            "客户意向度": formData.get('intentLevel') || '',
+            "其他信息": formData.get('notes') || ''
+        };
+
+        dailyRecords.push(record);
+        updatePreview();
+        
+        // 重置表单但保留日期
+        const currentDate = document.getElementById('visitDate').value;
+        form.reset();
+        document.getElementById('visitDate').value = currentDate;
+        
+        alert('录入成功！请继续录入下一位，或点击导出。');
+    }
+
+    function updatePreview() {
+        const listArea = document.getElementById('tempListArea');
+        const tbody = document.getElementById('previewTableBody');
+        const countSpan = document.getElementById('recordCount');
+        
+        listArea.classList.remove('hidden');
+        countSpan.innerText = dailyRecords.length;
+        
+        tbody.innerHTML = dailyRecords.map(r => `
+            <tr class="border-b">
+                <td class="px-2 py-2 font-medium text-gray-900">${r['客户名称']}</td>
+                <td class="px-2 py-2">${r['渠道']}</td>
+                <td class="px-2 py-2">${r['意向产品类型']}</td>
+                <td class="px-2 py-2">${r['当次成交情况']}</td>
+            </tr>
+        `).join('');
+    }
+
+    function exportToExcel() {
+        if (dailyRecords.length === 0) {
+            alert("暂无记录可导出");
+            return;
+        }
+
+        // 创建工作表
+        const worksheet = XLSX.utils.json_to_sheet(dailyRecords);
+        const workbook = XLSX.utils.book_new();
+        XLSX.utils.book_append_sheet(workbook, worksheet, "今日接待记录");
+
+        // 生成文件名
+        const dateStr = document.getElementById('visitDate').value;
+        XLSX.writeFile(workbook, `销售日报_${dateStr}.xlsx`);
+    }
+</script>
+
+
+
+</body></html>
